@@ -58,14 +58,50 @@ button.primary, .btn.primary {
 }
 button.primary:hover:not(:disabled) { background: linear-gradient(145deg, #ffa04a, #f06a17); }
 
-/* tabs */
+/* tabs — each tab carries its own accent colour + icon so the six sections read as distinct buttons */
 nav.tabs { border-bottom: 1px solid var(--line); background: var(--bg2); position: sticky; top: 55px; z-index: 40; }
-nav.tabs .wrap { display: flex; gap: 6px; overflow-x: auto; padding-top: 8px; padding-bottom: 8px; scrollbar-width: none; }
+nav.tabs .wrap { display: flex; gap: 10px; overflow-x: auto; padding-top: 8px; padding-bottom: 8px; scrollbar-width: none; }
 nav.tabs .wrap::-webkit-scrollbar { display: none; }
 nav.tabs button {
+  --tab: var(--ember);
   white-space: nowrap; border-radius: 999px; padding: 7px 15px; font-size: .92rem; background: transparent;
+  display: inline-flex; align-items: center; gap: 7px; flex: 0 0 auto;
+  border-color: color-mix(in srgb, var(--tab) 30%, var(--line));
+  color: var(--muted);
+  transition: background .15s ease, border-color .15s ease, color .15s ease, box-shadow .15s ease;
 }
-nav.tabs button.active { background: linear-gradient(145deg, #ff8a2a, #e35d0f); border-color: #ff8a2a; color: #fff; }
+nav.tabs button[data-tab="overview"] { --tab: #ff7a1a; }
+nav.tabs button[data-tab="xp"] { --tab: #ffc95e; }
+nav.tabs button[data-tab="presale"] { --tab: #57d977; }
+nav.tabs button[data-tab="swap"] { --tab: #4cc3ff; }
+nav.tabs button[data-tab="tokenomics"] { --tab: #b78cff; }
+nav.tabs button[data-tab="faq"] { --tab: #ff8fb2; }
+nav.tabs button .tab-ic { width: 16px; height: 16px; flex: 0 0 16px; color: var(--tab); opacity: .45; transition: opacity .15s ease; }
+nav.tabs button:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--tab) 12%, transparent);
+  border-color: color-mix(in srgb, var(--tab) 55%, var(--line));
+  color: var(--text);
+}
+nav.tabs button:hover:not(:disabled) .tab-ic { opacity: 1; }
+nav.tabs button.active {
+  background: color-mix(in srgb, var(--tab) 18%, transparent);
+  border-color: var(--tab); color: var(--text);
+  box-shadow: inset 0 -2px 0 var(--tab), 0 4px 14px color-mix(in srgb, var(--tab) 25%, transparent);
+}
+nav.tabs button.active .tab-ic { opacity: 1; }
+
+/* per-section heading accent — thin bar in the section's tab colour */
+section.page h2 { position: relative; padding-left: 14px; }
+section.page h2::before {
+  content: ""; position: absolute; left: 0; top: .16em; bottom: .16em; width: 4px; border-radius: 4px;
+  background: var(--sec, var(--ember));
+}
+#page-overview { --sec: #ff7a1a; }
+#page-xp { --sec: #ffc95e; }
+#page-presale { --sec: #57d977; }
+#page-swap { --sec: #4cc3ff; }
+#page-tokenomics { --sec: #b78cff; }
+#page-faq { --sec: #ff8fb2; }
 
 /* hero */
 .hero { padding: 54px 0 30px; text-align: left; }
