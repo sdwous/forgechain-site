@@ -176,6 +176,7 @@ label.f { display: block; font-size: .85rem; font-weight: 700; color: var(--mute
 .bad { color: var(--bad); }
 .ok { color: var(--ok); }
 .note { font-size: .86rem; color: var(--muted); }
+.table-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
 table { width: 100%; border-collapse: collapse; font-size: .95rem; }
 th, td { padding: 9px 10px; border-bottom: 1px solid rgba(51, 41, 29, .8); text-align: left; }
 th { color: var(--muted); font-size: .8rem; text-transform: uppercase; letter-spacing: .06em; }
@@ -202,4 +203,11 @@ footer.site h5 { color: var(--text); margin: 0 0 8px; font-size: .95rem; }
   nav.tabs { top: 54px; }
   .stat .v { font-size: 1.15rem; }
   .panel { padding: 16px; }
+  /* Tokenomics allocation table: tighten on small screens so all five
+     columns stay readable inside the panel (the .table-scroll wrapper
+     absorbs any residual width instead of the panel edge clipping it). */
+  #page-tokenomics table { font-size: .8rem; }
+  #page-tokenomics th, #page-tokenomics td { padding: 7px 5px; }
+  #page-tokenomics th { font-size: .66rem; }
+  #page-tokenomics td.num { font-size: .82em; }
 }

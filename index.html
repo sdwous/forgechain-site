@@ -197,10 +197,12 @@
     <h2>Tokenomics</h2>
     <p class="sub">FORGE has a fixed supply of 1,000,000,000 tokens, minted once at deployment. There is no mint function, no tax, and no admin control over balances — distribution happens only through the buckets below.</p>
     <div class="panel">
+      <div class="table-scroll">
       <table>
         <thead><tr><th>Bucket</th><th class="num">Share</th><th class="num">FORGE</th><th>Held by</th><th class="num">Live balance</th></tr></thead>
         <tbody id="allocBody"></tbody>
       </table>
+      </div>
       <p class="note" style="margin-top:10px">Live balances are read from the token contract for the ConvertClaim and Presale buckets. The liquidity and operations reserves are held by the project wallet until the pool is seeded.</p>
     </div>
     <div class="grid" style="margin-top:14px">
