@@ -227,7 +227,11 @@
 
   // ---------------- chain refresh ----------------------------------------------
   async function refresh() {
-    try {
+    // The three read groups run CONCURRENTLY and each paints as it lands, so
+    // first live values appear after a single batch latency even on slow
+    // networks. A group that fails on every RPC keeps its previous values.
+    let anyFail = false;
+    const g1 = (async () => {
       const r1 = await rpcBatch([
         { to: CT.token, data: SEL.totalSupply },
         { to: CT.token, data: SEL.balanceOf + addrWord(CT.presale) },
@@ -251,6 +255,8 @@
       if (r1[8]) S.rate = wordAt(r1[8], 0);
       if (r1[9]) S.claimedTotal = wordAt(r1[9], 0);
       render();
+    })();
+    const g2 = (async () => {
       const r2 = await rpcBatch([
         { to: CT.presale, data: SEL.pricePerToken },
         { to: CT.presale, data: SEL.bnbPriceUSDT },
@@ -285,7 +291,10 @@
         if (r4[1]) S.pairToken0 = addrAt(r4[1], 0);
       }
       render();
-    } catch (e) {
+    })();
+    const settled = await Promise.allSettled([g1, g2]);
+    anyFail = settled.some((x) => x.status === "rejected");
+    if (anyFail && S.supply === null) {
       $("netPillText").textContent = "Chain read failed — retrying";
       $("netPill").className = "pill closed";
     }
