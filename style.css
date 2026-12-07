@@ -79,7 +79,7 @@ nav.tabs button.active { background: linear-gradient(145deg, #ff8a2a, #e35d0f); 
 .hero p.lede { font-size: clamp(1rem, 2.2vw, 1.2rem); color: var(--muted); max-width: 720px; margin: 0 0 22px; }
 .hero .cta { display: flex; gap: 10px; flex-wrap: wrap; }
 .pill {
-  display: inline-flex; align-items: center; gap: 7px; padding: 4px 12px; border-radius: 999px;
+  display: inline-flex; align-items: center; gap: 7px; white-space: nowrap; flex: 0 0 auto; padding: 4px 12px; border-radius: 999px;
   border: 1px solid var(--line); background: var(--panel); font-size: .82rem; font-weight: 700;
 }
 .pill .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--warn); }
@@ -112,7 +112,8 @@ section.page .sub { color: var(--muted); max-width: 760px; margin: 0 0 18px; }
 .kv:last-child { border-bottom: none; }
 .kv .k { color: var(--muted); }
 .kv .v { font-weight: 700; text-align: right; }
-.steps { counter-reset: step; display: grid; gap: 12px; }
+.steps { display: grid; gap: 12px; }
+.steps-grid { counter-reset: step; }
 .step { display: flex; gap: 14px; }
 .step .n {
   counter-increment: step; flex: 0 0 34px; width: 34px; height: 34px; border-radius: 50%;
@@ -158,6 +159,9 @@ footer.site h5 { color: var(--text); margin: 0 0 8px; font-size: .95rem; }
 .live-dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--ok); margin-right: 6px; vertical-align: 1px; }
 
 @media (max-width: 640px) {
+  header.site .wrap { flex-wrap: wrap; row-gap: 8px; }
+  header.site .spacer { display: none; }
+  header.site button.primary { margin-left: auto; padding: 8px 12px; font-size: .9rem; }
   .hero { padding: 36px 0 20px; }
   nav.tabs { top: 54px; }
   .stat .v { font-size: 1.15rem; }
