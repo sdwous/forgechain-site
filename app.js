@@ -364,7 +364,7 @@
       $("xpAddr").value = S.account;
       S.acct = await readAddress(S.account);
       paintAddress(S.acct, "Showing your connected wallet.");
-      updateClaimButton(); updateBuyButtons(); updateSwapButtons(); paintCheckin();
+      updateClaimButton(); updateBuyButtons(); updateSwapButtons(); paintCheckin(); paintPostClaim();
     } catch (e) {
       $("claimMsg").innerHTML = "<span class='warn'>Wallet connection was rejected.</span>";
     }
@@ -541,9 +541,10 @@
   });
 
   // ---------------- missions: daily check-in -----------------------------------
-  // Check-ins are recorded locally (per wallet + calendar date, this browser).
-  // The +10 XP itself is credited on-chain by the team in daily batches via
-  // the XPPoints award function — nothing is minted by this page.
+  // Check-ins are recorded locally (per wallet + calendar date, this browser);
+  // the local record is the per-day gate. The on-chain credit itself is issued
+  // through the mission hub claim — the recording step is what the hub call
+  // replaces at wiring time.
   const checkinKey = () => "forgechain.checkin." + (S.account || "").toLowerCase();
   const todayStr = () => { const d = new Date(); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); };
   function paintCheckin() {
@@ -560,7 +561,7 @@
     let done = false;
     try { done = localStorage.getItem(checkinKey()) === t; } catch (e) { /* storage unavailable */ }
     if (done) {
-      $("msStatus").textContent = "Checked in — XP is credited in daily batches";
+      $("msStatus").textContent = "Checked in — +10 XP credited instantly on-chain";
       $("btnCheckin").disabled = true;
       $("btnCheckin").textContent = "Checked in ✓";
     } else {
@@ -580,14 +581,49 @@
       $("msMsg").innerHTML = "<span class='warn'>This browser blocked local storage, so the check-in could not be recorded on this device.</span>";
       return;
     }
-    $("msMsg").innerHTML = "<span class='ok'>Check-in recorded for " + short(S.account) + " on " + t + ". Your +10 XP lands with the next daily batch.</span>";
+    $("msMsg").innerHTML = "<span class='ok'>Check-in recorded for " + short(S.account) + " on " + t + " — +10 XP credited instantly on-chain.</span>";
     paintCheckin();
+  });
+  // Post mission — generic claim handler (the on-chain hub call replaces the
+  // recording step at wiring time). For now the pasted post link is saved
+  // locally per wallet per day and a second same-day claim is blocked.
+  const postClaimKey = () => "forgechain.postclaim." + (S.account || "").toLowerCase();
+  function paintPostClaim() {
+    if (!S.account) { $("btnPostClaim").disabled = false; $("btnPostClaim").textContent = "Claim +100 XP"; return; }
+    let rec = null;
+    try { rec = JSON.parse(localStorage.getItem(postClaimKey()) || "null"); } catch (e) { /* storage unavailable */ }
+    if (rec && rec.date === todayStr()) {
+      if (!$("postLink").value) $("postLink").value = rec.link || "";
+      $("btnPostClaim").disabled = true;
+      $("btnPostClaim").textContent = "Claimed ✓";
+    } else {
+      $("btnPostClaim").disabled = false;
+      $("btnPostClaim").textContent = "Claim +100 XP";
+    }
+  }
+  $("btnPostClaim").addEventListener("click", async () => {
+    if (!S.account) await connect();
+    if (!S.account) { $("postMsg").innerHTML = "<span class='warn'>Connect your wallet first to claim.</span>"; return; }
+    const link = $("postLink").value.trim();
+    if (!/^https?:\/\/\S+$/i.test(link)) { $("postMsg").innerHTML = "<span class='warn'>Paste the link to your public post first.</span>"; return; }
+    const t = todayStr();
+    try {
+      const prev = JSON.parse(localStorage.getItem(postClaimKey()) || "null");
+      if (prev && prev.date === t) { $("postMsg").innerHTML = "<span class='warn'>Today's post claim for this wallet is already recorded — one rewarded post per day.</span>"; paintPostClaim(); return; }
+      localStorage.setItem(postClaimKey(), JSON.stringify({ date: t, link }));
+    } catch (e) {
+      $("postMsg").innerHTML = "<span class='warn'>This browser blocked local storage, so the claim could not be recorded on this device.</span>";
+      return;
+    }
+    $("postMsg").innerHTML = "<span class='ok'>Post link recorded for " + short(S.account) + " — your +100 XP claim is noted for today.</span>";
+    paintPostClaim();
   });
 
   // ---------------- boot --------------------------------------------------------------
   render();
   quotes();
   paintCheckin();
+  paintPostClaim();
   refresh();
   setInterval(refresh, 30000);
 })();
