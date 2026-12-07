@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FORGECHAIN — Earn XP. Forge Your Share of FORGE.</title>
+<meta name="description" content="FORGECHAIN is an open XP airdrop plus presale on BNB Chain. Earn XP with any wallet, convert it pro-rata into FORGE after the season snapshot, and buy FORGE in the presale at a fixed USDT price.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%94%A5%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="site">
+  <div class="wrap">
+    <div class="logo"><span class="flame">🔥</span><span>FORGECHAIN<small>FORGE · BNB Chain</small></span></div>
+    <div class="spacer"></div>
+    <span class="pill" id="netPill"><span class="dot"></span><span id="netPillText">Reading chain…</span></span>
+    <button id="btnConnectTop" class="primary">Connect wallet</button>
+  </div>
+</header>
+
+<nav class="tabs" aria-label="Sections">
+  <div class="wrap" role="tablist">
+    <button data-tab="overview" class="active" role="tab">Overview</button>
+    <button data-tab="xp" role="tab">XP &amp; Convert</button>
+    <button data-tab="presale" role="tab">Presale</button>
+    <button data-tab="swap" role="tab">Swap</button>
+    <button data-tab="tokenomics" role="tab">Tokenomics</button>
+    <button data-tab="faq" role="tab">FAQ</button>
+  </div>
+</nav>
+
+<main class="wrap">
+
+  <!-- ======================= OVERVIEW ======================= -->
+  <section class="page active" id="page-overview">
+    <div class="hero">
+      <h1>Earn XP. <span class="grad">Forge your share.</span></h1>
+      <p class="lede">FORGECHAIN is an open XP airdrop plus a fixed-price presale for <b>FORGE</b>, a 1,000,000,000-supply token on BNB Chain. Any wallet can earn XP — no special ID, no allowlist. When the season ends, a snapshot freezes all XP and every point converts pro-rata into FORGE from a 400,000,000-token conversion bucket.</p>
+      <div class="cta">
+        <button class="primary" data-goto="xp">Check your XP</button>
+        <button data-goto="presale">View the presale</button>
+        <button data-goto="tokenomics">Tokenomics</button>
+      </div>
+      <div class="stats" id="statGrid">
+        <div class="stat"><div class="k">Total supply</div><div class="v" id="stSupply">1,000,000,000</div><div class="s">FORGE · fixed, no mint function</div></div>
+        <div class="stat"><div class="k">Season XP issued</div><div class="v" id="stTotalXP">—</div><div class="s" id="stXpSub">reading from XPPoints…</div></div>
+        <div class="stat"><div class="k">Conversion bucket</div><div class="v" id="stConvBucket">—</div><div class="s">FORGE held by ConvertClaim</div></div>
+        <div class="stat"><div class="k">Presale</div><div class="v" id="stPresale">—</div><div class="s" id="stPresaleSub">reading window from contract…</div></div>
+        <div class="stat"><div class="k">Presale bucket</div><div class="v" id="stPresaleBucket">—</div><div class="s">FORGE held by Presale</div></div>
+        <div class="stat"><div class="k">Swap pool</div><div class="v" id="stPool">—</div><div class="s" id="stPoolSub">checking MiniDEX…</div></div>
+      </div>
+      <p class="note"><span class="live-dot"></span>Every figure marked live is read directly from the contracts on BNB Chain each time this page refreshes — never from a cached backend.</p>
+    </div>
+
+    <h2>How it works</h2>
+    <p class="sub">Three simple stages, all enforced by verified on-chain contracts.</p>
+    <div class="grid">
+      <div class="panel"><div class="steps"><div class="step"><div class="n"></div><div>
+        <h4>Earn XP</h4>
+        <p>XP is credited to your wallet during the season — through community awards and automatically when you buy in the presale (10 XP per 1 USDT of purchase value). If a referrer is registered for your wallet, they earn a 10% bonus on top of every XP you earn, at no cost to you.</p>
+      </div></div></div></div>
+      <div class="panel"><div class="steps"><div class="step"><div class="n"></div><div>
+        <h4>Snapshot &amp; conversion</h4>
+        <p>At season end the XP ledger is snapshotted. The conversion rate is locked as <span class="mono">400,000,000 FORGE ÷ total snapshot XP</span>. Your entitlement is simply your XP multiplied by that rate — the same rate for everyone.</p>
+      </div></div></div></div>
+      <div class="panel"><div class="steps"><div class="step"><div class="n"></div><div>
+        <h4>Claim your FORGE</h4>
+        <p>Once conversion is finalized and claims are opened, each wallet claims its FORGE exactly once from the ConvertClaim contract. Unclaimed rounding dust simply stays in the contract — total payouts can never exceed the bucket.</p>
+      </div></div></div></div>
+    </div>
+
+    <h2 style="margin-top:30px">The presale in one line</h2>
+    <p class="sub">FORGE sells at a fixed <b>0.01 USDT</b> from a 300,000,000-token bucket. Pay with USDT or BNB, tokens land in your wallet in the same transaction, and every purchase also earns XP toward the airdrop. The presale window opens on the schedule set in the contract — the live status is always on the <a href="#" data-goto="presale">Presale tab</a>.</p>
+  </section>
+
+  <!-- ======================= XP & CONVERT ======================= -->
+  <section class="page" id="page-xp">
+    <h2>XP &amp; Convert</h2>
+    <p class="sub">Your XP lives in the XPPoints ledger — it is non-transferable and tied to your wallet address. Paste any address to inspect it read-only, or connect your wallet.</p>
+    <div class="grid">
+      <div class="panel">
+        <h3>Check an address</h3>
+        <label class="f" for="xpAddr">Wallet address</label>
+        <div class="row">
+          <input type="text" id="xpAddr" class="grow" placeholder="0x…" spellcheck="false" autocomplete="off">
+          <button id="btnCheckXp" class="primary">Check</button>
+          <button id="btnUseWallet">Use connected wallet</button>
+        </div>
+        <div style="margin-top:14px">
+          <div class="kv"><span class="k">XP balance</span><span class="v" id="xpBal">—</span></div>
+          <div class="kv"><span class="k">FORGE balance</span><span class="v" id="xpForgeBal">—</span></div>
+          <div class="kv"><span class="k">Referrer</span><span class="v" id="xpRef">—</span></div>
+          <div class="kv"><span class="k">Already claimed conversion</span><span class="v" id="xpClaimed">—</span></div>
+          <div class="kv"><span class="k">Claimable now</span><span class="v" id="xpClaimable">—</span></div>
+        </div>
+        <p class="msg" id="xpMsg"></p>
+      </div>
+      <div class="panel">
+        <h3>Season &amp; conversion status</h3>
+        <div class="kv"><span class="k">Total XP issued</span><span class="v" id="cvTotalXP">—</span></div>
+        <div class="kv"><span class="k">Snapshot taken</span><span class="v" id="cvSnap">—</span></div>
+        <div class="kv"><span class="k">Snapshot total XP</span><span class="v" id="cvSnapTotal">—</span></div>
+        <div class="kv"><span class="k">Conversion finalized</span><span class="v" id="cvFinal">—</span></div>
+        <div class="kv"><span class="k">Rate (FORGE per XP)</span><span class="v" id="cvRate">—</span></div>
+        <div class="kv"><span class="k">Claims open</span><span class="v" id="cvOpen">—</span></div>
+        <div class="kv"><span class="k">FORGE already claimed</span><span class="v" id="cvClaimedTotal">—</span></div>
+        <p id="cvExplainer" class="note" style="margin-top:12px">Reading conversion state from the contracts…</p>
+        <div class="row" style="margin-top:10px">
+          <button id="btnClaim" class="primary" disabled>Claim FORGE</button>
+          <span class="note" id="claimHint">Connect the wallet that holds the XP to claim.</span>
+        </div>
+        <p class="msg" id="claimMsg"></p>
+      </div>
+    </div>
+    <div class="panel" style="margin-top:14px">
+      <h3>How XP is earned</h3>
+      <p><b>Community awards</b> — XP can be awarded to any wallet during the season. <b>Presale purchases</b> — buying FORGE in the presale automatically credits XP at the live rate (currently shown on the Presale tab). <b>Referral bonus</b> — if a referrer is registered for your wallet, they receive 10% extra XP whenever you earn; the bonus never reduces your own XP. XP cannot be bought, sold, or transferred between wallets — it only converts, once, after the snapshot.</p>
+    </div>
+  </section>
+
+  <!-- ======================= PRESALE ======================= -->
+  <section class="page" id="page-presale">
+    <h2>Presale</h2>
+    <p class="sub">Fixed-price sale from the 300,000,000 FORGE presale bucket. Tokens are delivered to your wallet inside the purchase transaction — there is no separate claim step for presale buys.</p>
+    <div class="grid">
+      <div class="panel">
+        <h3>Live sale status</h3>
+        <div class="kv"><span class="k">Status</span><span class="v" id="psStatus">—</span></div>
+        <div class="kv"><span class="k">Window opens (contract)</span><span class="v" id="psStart">—</span></div>
+        <div class="kv"><span class="k">Window closes (contract)</span><span class="v" id="psEnd">—</span></div>
+        <div class="kv"><span class="k">Price</span><span class="v" id="psPrice">—</span></div>
+        <div class="kv"><span class="k">BNB reference price</span><span class="v" id="psBnbPrice">—</span></div>
+        <div class="kv"><span class="k">XP bonus rate</span><span class="v" id="psXpRate">—</span></div>
+        <div class="kv"><span class="k">Minimum purchase</span><span class="v" id="psMin">—</span></div>
+        <div class="kv"><span class="k">FORGE sold so far</span><span class="v" id="psSold">—</span></div>
+        <div class="kv"><span class="k">Raised so far</span><span class="v" id="psRaised">—</span></div>
+        <div class="kv"><span class="k">Bucket remaining</span><span class="v" id="psBucket">—</span></div>
+        <div class="progress"><div id="psBar"></div></div>
+        <p class="note" id="psBarLabel">—</p>
+        <p class="note" id="psStatusNote">Reading the sale window from the Presale contract…</p>
+      </div>
+      <div class="panel">
+        <h3>Buy FORGE</h3>
+        <label class="f" for="buyUsdt">Pay with USDT (BSC)</label>
+        <div class="row">
+          <input type="number" id="buyUsdt" class="grow" min="0" step="any" placeholder="e.g. 25">
+          <button id="btnBuyUsdt" class="primary" disabled>Buy with USDT</button>
+        </div>
+        <p class="note" id="usdtQuote">You receive: —</p>
+        <label class="f" for="buyBnb">Or pay with BNB</label>
+        <div class="row">
+          <input type="number" id="buyBnb" class="grow" min="0" step="any" placeholder="e.g. 0.05">
+          <button id="btnBuyBnb" class="primary" disabled>Buy with BNB</button>
+        </div>
+        <p class="note" id="bnbQuote">You receive: —</p>
+        <p class="note">BNB purchases are valued at the contract's BNB reference price shown on the left. USDT purchases ask your wallet to approve the Presale contract first (one extra confirmation), then buy. Every purchase also credits XP to your wallet at the live XP rate.</p>
+        <p class="msg" id="buyMsg"></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======================= SWAP ======================= -->
+  <section class="page" id="page-swap">
+    <h2>Swap</h2>
+    <p class="sub">FORGE trades on the built-in MiniDEX — a simple constant-product AMM (0.3% swap fee) deployed alongside the token. The FORGE/USDT pool is seeded manually from the 20% liquidity reserve after the presale.</p>
+    <div class="grid">
+      <div class="panel">
+        <h3>Pool status</h3>
+        <div class="kv"><span class="k">FORGE/USDT pair</span><span class="v" id="swPair">—</span></div>
+        <div class="kv"><span class="k">Pairs on MiniDEX</span><span class="v" id="swPairCount">—</span></div>
+        <div class="kv"><span class="k">Reserve FORGE</span><span class="v" id="swResForge">—</span></div>
+        <div class="kv"><span class="k">Reserve USDT</span><span class="v" id="swResUsdt">—</span></div>
+        <div class="kv"><span class="k">Spot price</span><span class="v" id="swPrice">—</span></div>
+        <p class="note" id="swNote">Checking the MiniDEX factory for the FORGE/USDT pair…</p>
+      </div>
+      <div class="panel" id="swapPanel">
+        <h3>Swap</h3>
+        <label class="f" for="swapDir">Direction</label>
+        <div class="row">
+          <button id="dirUsdtForge" class="primary">USDT → FORGE</button>
+          <button id="dirForgeUsdt">FORGE → USDT</button>
+        </div>
+        <label class="f" for="swapIn">Amount in</label>
+        <div class="row">
+          <input type="number" id="swapIn" class="grow" min="0" step="any" placeholder="0.0">
+          <button id="btnSwap" class="primary" disabled>Swap</button>
+        </div>
+        <p class="note" id="swapQuote">Estimated out: —</p>
+        <p class="note">Quotes use the live pool reserves and the constant-product formula with the 0.3% fee. Swaps ask for a token approval first when needed.</p>
+        <p class="msg" id="swapMsg"></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======================= TOKENOMICS ======================= -->
+  <section class="page" id="page-tokenomics">
+    <h2>Tokenomics</h2>
+    <p class="sub">FORGE has a fixed supply of 1,000,000,000 tokens, minted once at deployment. There is no mint function, no tax, and no admin control over balances — distribution happens only through the buckets below.</p>
+    <div class="panel">
+      <table>
+        <thead><tr><th>Bucket</th><th class="num">Share</th><th class="num">FORGE</th><th>Held by</th><th class="num">Live balance</th></tr></thead>
+        <tbody id="allocBody"></tbody>
+      </table>
+      <p class="note" style="margin-top:10px">Live balances are read from the token contract for the ConvertClaim and Presale buckets. The liquidity and operations reserves are held by the project wallet until the pool is seeded.</p>
+    </div>
+    <div class="grid" style="margin-top:14px">
+      <div class="panel">
+        <h3>Key parameters (read live)</h3>
+        <div class="kv"><span class="k">Presale price</span><span class="v" id="tkPrice">—</span></div>
+        <div class="kv"><span class="k">Presale XP rate</span><span class="v" id="tkXpRate">—</span></div>
+        <div class="kv"><span class="k">Minimum purchase</span><span class="v" id="tkMin">—</span></div>
+        <div class="kv"><span class="k">Conversion bucket</span><span class="v">400,000,000 FORGE (40%)</span></div>
+        <div class="kv"><span class="k">Conversion formula</span><span class="v">bucket ÷ snapshot XP, pro-rata</span></div>
+        <div class="kv"><span class="k">Referral bonus</span><span class="v">10% of earned XP</span></div>
+        <div class="kv"><span class="k">AMM fee</span><span class="v">0.3% per swap</span></div>
+      </div>
+      <div class="panel">
+        <h3>Contracts (verified source)</h3>
+        <p>FORGE <a id="lkToken" target="_blank" rel="noopener"><span class="mono" id="adToken"></span></a></p>
+        <p>XPPoints <a id="lkXp" target="_blank" rel="noopener"><span class="mono" id="adXp"></span></a></p>
+        <p>Presale <a id="lkPresale" target="_blank" rel="noopener"><span class="mono" id="adPresale"></span></a></p>
+        <p>ConvertClaim <a id="lkClaim" target="_blank" rel="noopener"><span class="mono" id="adClaim"></span></a></p>
+        <p>MiniDEX <a id="lkDex" target="_blank" rel="noopener"><span class="mono" id="adDex"></span></a></p>
+        <p class="note">All five contracts are source-verified (Sourcify exact match and BscScan). Click an address to inspect it on BscScan.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======================= FAQ ======================= -->
+  <section class="page" id="page-faq">
+    <h2>FAQ</h2>
+    <details>
+      <summary>Who can earn XP?</summary>
+      <p>Anyone. The airdrop is open to every wallet — there is no special ID requirement, no allowlist, and no token holding requirement. If an address can receive XP, it can take part.</p>
+    </details>
+    <details>
+      <summary>How do I earn XP?</summary>
+      <p>Two ways: community awards credited during the season, and presale purchases — every USDT of purchase value automatically earns XP at the live rate shown on the Presale tab. If a referrer is registered for your wallet, they additionally receive a 10% bonus of whatever you earn.</p>
+    </details>
+    <details>
+      <summary>When can I convert XP into FORGE?</summary>
+      <p>After the season snapshot. The snapshot freezes total XP; the conversion rate is then finalized as 400,000,000 FORGE divided by the snapshot total, and claims open. Each wallet claims once. The XP &amp; Convert tab shows every stage of this process live from the contracts.</p>
+    </details>
+    <details>
+      <summary>Can XP be transferred or traded?</summary>
+      <p>No. XP is a non-transferable ledger entry in the XPPoints contract. It has exactly one use: converting into FORGE after the snapshot.</p>
+    </details>
+    <details>
+      <summary>How does the presale work?</summary>
+      <p>FORGE is sold at a fixed 0.01 USDT per token from a 300,000,000-token bucket, only inside the sale window set in the contract. Pay with BSC USDT or BNB (BNB is valued at the contract's reference price). The minimum purchase is 10 USDT of value. Tokens are transferred to your wallet in the same transaction as your payment, and your purchase earns XP immediately.</p>
+    </details>
+    <details>
+      <summary>Why does the presale show as not open?</summary>
+      <p>Because the window stored in the Presale contract has not started yet. The dates on the Presale tab are read live from the contract — when the window opens, the buy buttons on this page activate automatically. Nothing on this page is hard-coded.</p>
+    </details>
+    <details>
+      <summary>Are presale funds locked?</summary>
+      <p>By design, no: the Presale contract's verified source lets the project withdraw raised USDT/BNB at any time — for example to seed the liquidity pool — instead of locking funds until a finalization step. This is visible in the public, verified contract code (<span class="mono">withdrawFunds</span>), and the amounts raised and withdrawn are tracked in the contract itself.</p>
+    </details>
+    <details>
+      <summary>When does trading start?</summary>
+      <p>After the pool is seeded. The FORGE/USDT pool on the built-in MiniDEX is created manually using the 20% liquidity reserve. Until then FORGE can still be transferred wallet-to-wallet freely, but there is no AMM market yet — the Swap tab shows the live pool status.</p>
+    </details>
+    <details>
+      <summary>Is FORGE audited / verified?</summary>
+      <p>All five FORGECHAIN contracts are source-verified with exact-match results on Sourcify and verified on BscScan, so anyone can read the exact code that runs. Links are on the Tokenomics tab.</p>
+    </details>
+  </section>
+</main>
+
+<footer class="site">
+  <div class="wrap">
+    <div class="cols">
+      <div>
+        <h5>FORGECHAIN</h5>
+        <p>An open XP airdrop + fixed-price presale on BNB Chain. FORGE supply: 1,000,000,000 — minted once, no inflation.</p>
+      </div>
+      <div>
+        <h5>Contracts</h5>
+        <p id="footContracts">Loading contract links…</p>
+      </div>
+      <div>
+        <h5>Risk note</h5>
+        <p>Crypto assets are volatile and can lose all value. This page reads live contract state, but nothing here is financial advice — always do your own research and verify transactions in your wallet before confirming.</p>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script src="config.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

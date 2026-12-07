@@ -1,0 +1,11 @@
+# FORGECHAIN — Cloudflare Pages response headers.
+# JS/CSS/JSON revalidate quickly so contract/config updates are never masked
+# by stale cached code (max-age=60). Static media may cache longer.
+/*.js
+  Cache-Control: public, max-age=60
+/*.css
+  Cache-Control: public, max-age=60
+/*.json
+  Cache-Control: public, max-age=60
+/assets/*
+  Cache-Control: public, max-age=86400
