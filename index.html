@@ -26,6 +26,7 @@
     <button data-tab="swap" role="tab"><svg class="tab-ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h13.5M14 3.5 17.5 7 14 10.5"/><path d="M20 17H6.5M10 13.5 6.5 17 10 20.5"/></svg>Swap</button>
     <button data-tab="tokenomics" role="tab"><svg class="tab-ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 12 12 3a9 9 0 1 0 9 9z"/><path d="M14.5 2.6A9 9 0 0 1 21.4 9.5H14.5z" fill="currentColor" stroke="none"/></svg>Tokenomics</button>
     <button data-tab="faq" role="tab"><svg class="tab-ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.4 9.3A2.7 2.7 0 1 1 12 12.2v1.1"/><circle cx="12" cy="16.9" r="1.1" fill="currentColor" stroke="none"/></svg>FAQ</button>
+    <button data-tab="missions" role="tab"><svg class="tab-ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/></svg>Missions</button>
   </div>
 </nav>
 
@@ -115,6 +116,7 @@
     <div class="panel" style="margin-top:14px">
       <h3>How XP is earned</h3>
       <p><b>Community awards</b> — XP can be awarded to any wallet during the season. <b>Presale purchases</b> — buying FORGE in the presale automatically credits XP at the live rate (currently shown on the Presale tab). <b>Referral bonus</b> — if a referrer is registered for your wallet, they receive 10% extra XP whenever you earn; the bonus never reduces your own XP. XP cannot be bought, sold, or transferred between wallets — it only converts, once, after the snapshot.</p>
+      <p style="margin-top:10px">Earn more XP: daily check-in, join and posting missions → <a href="#" data-goto="missions">Missions tab</a></p>
     </div>
   </section>
 
@@ -267,6 +269,39 @@
       <summary>Is FORGE audited / verified?</summary>
       <p>All five FORGECHAIN contracts are source-verified with exact-match results on Sourcify and verified on BscScan, so anyone can read the exact code that runs. Links are on the Tokenomics tab.</p>
     </details>
+  </section>
+
+  <!-- ======================= MISSIONS ======================= -->
+  <section class="page" id="page-missions">
+    <h2>Missions</h2>
+    <p class="sub">Simple daily and one-time missions that earn extra XP on top of presale purchases. Mission XP is credited by the team in daily batches to the wallet you use on this page — it lands in the same XPPoints ledger as every other award and counts fully toward the season snapshot. It is not credited the instant you click; each day's batch is processed once a day.</p>
+    <div class="grid">
+      <div class="panel">
+        <h3>Daily Check-In <span class="xp-badge">+10 XP / day</span></h3>
+        <p>Connect your wallet and check in once per calendar day. Your check-in is recorded together with your wallet address and today's date, and the 10 XP is credited in the next daily batch.</p>
+        <div class="kv"><span class="k">Wallet</span><span class="v" id="msWallet">Not connected</span></div>
+        <div class="kv"><span class="k">Today</span><span class="v" id="msToday">—</span></div>
+        <div class="kv"><span class="k">Status</span><span class="v" id="msStatus">—</span></div>
+        <div class="row" style="margin-top:12px">
+          <button id="btnCheckin" class="primary">Check in today</button>
+        </div>
+        <p class="msg" id="msMsg"></p>
+      </div>
+      <div class="panel">
+        <h3>Join DRAM Miner <span class="xp-badge">+50 XP · once</span></h3>
+        <p>Open the DRAM Miner bot on Telegram with the button below and start playing. The 50 XP is credited in the next daily batch to the wallet connected on this page — connect the wallet you want credited before you join.</p>
+        <div class="row" style="margin-top:12px">
+          <a class="btn primary" href="https://t.me/dramminerbot?startapp=r_5b452abcfc4c6638e51edfc8" target="_blank" rel="noopener">Join DRAM Miner</a>
+        </div>
+        <p class="note" style="margin-top:10px">One reward per wallet. The join is matched to your connected wallet when the daily batch is processed.</p>
+      </div>
+      <div class="panel">
+        <h3>Post about FORGECHAIN <span class="xp-badge">+100 XP · max 1/day</span></h3>
+        <p>Publish a public post about FORGECHAIN that includes the site link <span class="mono">forgechain.pages.dev</span>. Then send your post link together with your wallet address to the project's Telegram channel for verification. After verification, 100 XP is credited in the next daily batch — at most one rewarded post per wallet per day.</p>
+        <p class="note">Posts deleted before verification, copied from other participants, or made from throwaway accounts may not be rewarded.</p>
+      </div>
+    </div>
+    <p class="note" style="margin-top:14px">How mission rewards work: check-ins are recorded in your browser per wallet and date, joins and posts are verified by the team, and all mission XP is then credited on-chain in a single daily batch. You can confirm your credit at any time on the <a href="#" data-goto="xp">XP &amp; Convert tab</a> — if your XP balance went up, the batch has landed.</p>
   </section>
 </main>
 

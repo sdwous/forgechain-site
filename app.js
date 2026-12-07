@@ -364,7 +364,7 @@
       $("xpAddr").value = S.account;
       S.acct = await readAddress(S.account);
       paintAddress(S.acct, "Showing your connected wallet.");
-      updateClaimButton(); updateBuyButtons(); updateSwapButtons();
+      updateClaimButton(); updateBuyButtons(); updateSwapButtons(); paintCheckin();
     } catch (e) {
       $("claimMsg").innerHTML = "<span class='warn'>Wallet connection was rejected.</span>";
     }
@@ -540,9 +540,54 @@
     } catch (e) { $("swapMsg").innerHTML = "<span class='bad'>Swap failed or was rejected in the wallet.</span>"; }
   });
 
+  // ---------------- missions: daily check-in -----------------------------------
+  // Check-ins are recorded locally (per wallet + calendar date, this browser).
+  // The +10 XP itself is credited on-chain by the team in daily batches via
+  // the XPPoints award function — nothing is minted by this page.
+  const checkinKey = () => "forgechain.checkin." + (S.account || "").toLowerCase();
+  const todayStr = () => { const d = new Date(); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); };
+  function paintCheckin() {
+    const t = todayStr();
+    $("msToday").textContent = t;
+    if (!S.account) {
+      $("msWallet").textContent = "Not connected";
+      $("msStatus").textContent = "Connect your wallet to check in";
+      $("btnCheckin").disabled = false;
+      $("btnCheckin").textContent = "Check in today";
+      return;
+    }
+    $("msWallet").textContent = short(S.account);
+    let done = false;
+    try { done = localStorage.getItem(checkinKey()) === t; } catch (e) { /* storage unavailable */ }
+    if (done) {
+      $("msStatus").textContent = "Checked in — XP is credited in daily batches";
+      $("btnCheckin").disabled = true;
+      $("btnCheckin").textContent = "Checked in ✓";
+    } else {
+      $("msStatus").textContent = "Not checked in yet today";
+      $("btnCheckin").disabled = false;
+      $("btnCheckin").textContent = "Check in today";
+    }
+  }
+  $("btnCheckin").addEventListener("click", async () => {
+    if (!S.account) await connect();
+    if (!S.account) { $("msMsg").innerHTML = "<span class='warn'>Connect your wallet first to check in.</span>"; paintCheckin(); return; }
+    const t = todayStr();
+    try {
+      if (localStorage.getItem(checkinKey()) === t) { paintCheckin(); return; }
+      localStorage.setItem(checkinKey(), t);
+    } catch (e) {
+      $("msMsg").innerHTML = "<span class='warn'>This browser blocked local storage, so the check-in could not be recorded on this device.</span>";
+      return;
+    }
+    $("msMsg").innerHTML = "<span class='ok'>Check-in recorded for " + short(S.account) + " on " + t + ". Your +10 XP lands with the next daily batch.</span>";
+    paintCheckin();
+  });
+
   // ---------------- boot --------------------------------------------------------------
   render();
   quotes();
+  paintCheckin();
   refresh();
   setInterval(refresh, 30000);
 })();

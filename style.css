@@ -58,7 +58,7 @@ button.primary, .btn.primary {
 }
 button.primary:hover:not(:disabled) { background: linear-gradient(145deg, #ffa04a, #f06a17); }
 
-/* tabs — each tab carries its own accent colour + icon so the six sections read as distinct buttons */
+/* tabs — each tab carries its own accent colour + icon so the seven sections read as distinct buttons */
 nav.tabs { border-bottom: 1px solid var(--line); background: var(--bg2); position: sticky; top: 55px; z-index: 40; }
 nav.tabs .wrap { display: flex; gap: 10px; overflow-x: auto; padding-top: 8px; padding-bottom: 8px; scrollbar-width: none; }
 nav.tabs .wrap::-webkit-scrollbar { display: none; }
@@ -76,6 +76,7 @@ nav.tabs button[data-tab="presale"] { --tab: #57d977; }
 nav.tabs button[data-tab="swap"] { --tab: #4cc3ff; }
 nav.tabs button[data-tab="tokenomics"] { --tab: #b78cff; }
 nav.tabs button[data-tab="faq"] { --tab: #ff8fb2; }
+nav.tabs button[data-tab="missions"] { --tab: #2dd4bf; }
 nav.tabs button .tab-ic { width: 16px; height: 16px; flex: 0 0 16px; color: var(--tab); opacity: .45; transition: opacity .15s ease; }
 nav.tabs button:hover:not(:disabled) {
   background: color-mix(in srgb, var(--tab) 12%, transparent);
@@ -102,6 +103,15 @@ section.page h2::before {
 #page-swap { --sec: #4cc3ff; }
 #page-tokenomics { --sec: #b78cff; }
 #page-faq { --sec: #ff8fb2; }
+#page-missions { --sec: #2dd4bf; }
+
+/* mission reward badge (Missions tab) */
+.xp-badge {
+  display: inline-block; vertical-align: 2px; margin-left: 8px; padding: 2px 10px; border-radius: 999px;
+  font-size: .78rem; font-weight: 800; letter-spacing: .02em; color: #2dd4bf; white-space: nowrap;
+  border: 1px solid color-mix(in srgb, #2dd4bf 55%, var(--line));
+  background: color-mix(in srgb, #2dd4bf 12%, transparent);
+}
 
 /* hero */
 .hero { padding: 54px 0 30px; text-align: left; }
