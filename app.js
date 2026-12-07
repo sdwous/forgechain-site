@@ -37,7 +37,7 @@
       for (const url of CFG.rpc) {
         try {
           const ctl = new AbortController();
-          const timer = setTimeout(() => ctl.abort(), 10000);
+          const timer = setTimeout(() => ctl.abort(), 20000);
           let r;
           try { r = await fetch(url, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body), signal: ctl.signal }); }
           finally { clearTimeout(timer); }
@@ -56,7 +56,7 @@
     for (const url of CFG.rpc) {
       try {
         const ctl = new AbortController();
-        const timer = setTimeout(() => ctl.abort(), 8000);
+        const timer = setTimeout(() => ctl.abort(), 15000);
         let r;
         try { r = await fetch(url, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params }), signal: ctl.signal }); }
         finally { clearTimeout(timer); }
@@ -250,6 +250,7 @@
       if (r1[7]) S.claimsOpen = boolAt(r1[7], 0);
       if (r1[8]) S.rate = wordAt(r1[8], 0);
       if (r1[9]) S.claimedTotal = wordAt(r1[9], 0);
+      render();
       const r2 = await rpcBatch([
         { to: CT.presale, data: SEL.pricePerToken },
         { to: CT.presale, data: SEL.bnbPriceUSDT },
@@ -272,6 +273,7 @@
       if (r2[7]) S.raisedU = wordAt(r2[7], 0);
       if (r2[8]) S.raisedB = wordAt(r2[8], 0);
       if (r2[9]) S.pair = addrAt(r2[9], 0);
+      render();
       const r3 = await rpcBatch([{ to: CT.miniDex, data: SEL.allPairsLength }]);
       if (r3[0]) S.pairCount = wordAt(r3[0], 0);
       if (poolLive()) {
