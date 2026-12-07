@@ -19,7 +19,9 @@
     finalized: "0xb3f05b97", claimsOpen: "0xd1a00d50", conversionRate: "0x7ffdf53e", totalClaimedTokens: "0xfcb56f47",
     claimed: "0xc884ef83", claimable: "0x402914f5", claim: "0x4e71d92d",
     getPair: "0xe6a43905", allPairsLength: "0x574f2ba3",
-    getReserves: "0x0902f1ac", pairToken0: "0x0dfe1681", pairSwap: "0x2b7f0923"
+    getReserves: "0x0902f1ac", pairToken0: "0x0dfe1681", pairSwap: "0x2b7f0923",
+    hubCheckIn: "0x183ff085", hubClaimJoin: "0xeedfda44", hubClaimPost: "0x87318a53",
+    hubCurrentDay: "0x5c9302c9", hubLastCheckin: "0xfe7c21fb", hubLastPost: "0x41f958a6", hubJoinClaimed: "0x85049717"
   };
   const u256 = (n) => BigInt(n).toString(16).padStart(64, "0");
   const addrWord = (a) => a.toLowerCase().replace(/^0x/, "").padStart(64, "0");
@@ -364,7 +366,7 @@
       $("xpAddr").value = S.account;
       S.acct = await readAddress(S.account);
       paintAddress(S.acct, "Showing your connected wallet.");
-      updateClaimButton(); updateBuyButtons(); updateSwapButtons(); paintCheckin(); paintPostClaim();
+      updateClaimButton(); updateBuyButtons(); updateSwapButtons(); paintCheckin(); paintJoinClaim(); paintPostClaim(); readHub();
     } catch (e) {
       $("claimMsg").innerHTML = "<span class='warn'>Wallet connection was rejected.</span>";
     }
@@ -540,16 +542,39 @@
     } catch (e) { $("swapMsg").innerHTML = "<span class='bad'>Swap failed or was rejected in the wallet.</span>"; }
   });
 
-  // ---------------- missions: daily check-in -----------------------------------
-  // Check-ins are recorded locally (per wallet + calendar date, this browser);
-  // the local record is the per-day gate. The on-chain credit itself is issued
-  // through the mission hub claim — the recording step is what the hub call
-  // replaces at wiring time.
-  const checkinKey = () => "forgechain.checkin." + (S.account || "").toLowerCase();
+  // ---------------- missions (MissionsHub, on-chain) ---------------------------
+  // All three missions are real calls to the MissionsHub contract. The hub
+  // enforces the rules itself (check-in + post: once per WIB calendar day;
+  // join: once per wallet) and records each claim on-chain in the user's own
+  // transaction. XP is then credited to XPPoints automatically a few minutes
+  // later — button states below are painted from live hub reads, never from
+  // local storage, so they are correct on any device.
+  let hubDay = null, hubLastIn = null, hubLastPost = null, hubJoined = null;
   const todayStr = () => { const d = new Date(); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); };
+  const wibDateStr = (dayIdx) => {
+    // Day index counts WIB days: day = (ts + 7h) / 86400, so the WIB calendar
+    // date of a day index is the UTC date of (day*86400 - 7h).
+    const d = new Date(Number(dayIdx) * 86400000 - 7 * 3600 * 1000);
+    return d.getUTCFullYear() + "-" + String(d.getUTCMonth() + 1).padStart(2, "0") + "-" + String(d.getUTCDate()).padStart(2, "0");
+  };
+  async function readHub() {
+    if (!S.account || !CT.missionsHub) return;
+    try {
+      const r = await rpcBatch([
+        { to: CT.missionsHub, data: SEL.hubCurrentDay },
+        { to: CT.missionsHub, data: SEL.hubLastCheckin + addrWord(S.account) },
+        { to: CT.missionsHub, data: SEL.hubLastPost + addrWord(S.account) },
+        { to: CT.missionsHub, data: SEL.hubJoinClaimed + addrWord(S.account) }
+      ]);
+      if (r[0]) hubDay = wordAt(r[0], 0);
+      if (r[1]) hubLastIn = wordAt(r[1], 0);
+      if (r[2]) hubLastPost = wordAt(r[2], 0);
+      if (r[3]) hubJoined = boolAt(r[3], 0);
+    } catch (e) { /* keep last known state */ }
+    paintCheckin(); paintJoinClaim(); paintPostClaim();
+  }
   function paintCheckin() {
-    const t = todayStr();
-    $("msToday").textContent = t;
+    $("msToday").textContent = hubDay !== null ? wibDateStr(hubDay) + " (WIB)" : todayStr();
     if (!S.account) {
       $("msWallet").textContent = "Not connected";
       $("msStatus").textContent = "Connect your wallet to check in";
@@ -558,10 +583,8 @@
       return;
     }
     $("msWallet").textContent = short(S.account);
-    let done = false;
-    try { done = localStorage.getItem(checkinKey()) === t; } catch (e) { /* storage unavailable */ }
-    if (done) {
-      $("msStatus").textContent = "Checked in — +10 XP credited instantly on-chain";
+    if (hubDay !== null && hubLastIn === hubDay) {
+      $("msStatus").textContent = "Checked in today — +10 XP recorded on-chain, credit lands in your XP balance within a few minutes";
       $("btnCheckin").disabled = true;
       $("btnCheckin").textContent = "Checked in ✓";
     } else {
@@ -570,30 +593,23 @@
       $("btnCheckin").textContent = "Check in today";
     }
   }
-  $("btnCheckin").addEventListener("click", async () => {
-    if (!S.account) await connect();
-    if (!S.account) { $("msMsg").innerHTML = "<span class='warn'>Connect your wallet first to check in.</span>"; paintCheckin(); return; }
-    const t = todayStr();
-    try {
-      if (localStorage.getItem(checkinKey()) === t) { paintCheckin(); return; }
-      localStorage.setItem(checkinKey(), t);
-    } catch (e) {
-      $("msMsg").innerHTML = "<span class='warn'>This browser blocked local storage, so the check-in could not be recorded on this device.</span>";
-      return;
-    }
-    $("msMsg").innerHTML = "<span class='ok'>Check-in recorded for " + short(S.account) + " on " + t + " — +10 XP credited instantly on-chain.</span>";
-    paintCheckin();
-  });
-  // Post mission — generic claim handler (the on-chain hub call replaces the
-  // recording step at wiring time). For now the pasted post link is saved
-  // locally per wallet per day and a second same-day claim is blocked.
+  function paintJoinClaim() {
+    const b = $("btnJoinClaim");
+    if (!b) return;
+    if (hubJoined === true) { b.disabled = true; b.textContent = "Claimed ✓"; }
+    else { b.disabled = false; b.textContent = "Claim +50 XP"; }
+  }
   const postClaimKey = () => "forgechain.postclaim." + (S.account || "").toLowerCase();
   function paintPostClaim() {
-    if (!S.account) { $("btnPostClaim").disabled = false; $("btnPostClaim").textContent = "Claim +100 XP"; return; }
-    let rec = null;
-    try { rec = JSON.parse(localStorage.getItem(postClaimKey()) || "null"); } catch (e) { /* storage unavailable */ }
-    if (rec && rec.date === todayStr()) {
-      if (!$("postLink").value) $("postLink").value = rec.link || "";
+    // The pasted link is remembered locally as a convenience only; the claim
+    // gate itself is the hub contract's per-day record.
+    if (S.account) {
+      try {
+        const rec = JSON.parse(localStorage.getItem(postClaimKey()) || "null");
+        if (rec && rec.date === todayStr() && !$("postLink").value) $("postLink").value = rec.link || "";
+      } catch (e) { /* storage unavailable */ }
+    }
+    if (hubDay !== null && hubLastPost === hubDay) {
       $("btnPostClaim").disabled = true;
       $("btnPostClaim").textContent = "Claimed ✓";
     } else {
@@ -601,28 +617,42 @@
       $("btnPostClaim").textContent = "Claim +100 XP";
     }
   }
+  async function missionClaim(sel, msgId, okText) {
+    if (!S.account) await connect();
+    if (!S.account) { $(msgId).innerHTML = "<span class='warn'>Connect your wallet first to claim.</span>"; return; }
+    try {
+      $(msgId).textContent = "Confirm the claim in your wallet…";
+      const h = await sendTx(CT.missionsHub, sel, 0n);
+      $(msgId).innerHTML = "Claim submitted. " + txLink(h);
+      const r = await waitReceipt(h);
+      if (r && r.status === "0x1") $(msgId).innerHTML = "<span class='ok'>" + okText + "</span> " + txLink(h);
+      else if (r) $(msgId).innerHTML = "<span class='bad'>The claim transaction did not confirm — nothing was recorded, and you can try again.</span> " + txLink(h);
+      else $(msgId).innerHTML = "<span class='warn'>Submitted, confirmation still pending.</span> " + txLink(h);
+    } catch (e) {
+      $(msgId).innerHTML = "<span class='bad'>Claim failed or was rejected in the wallet. If you already claimed this mission, the button above already shows it — states are read live from the contract.</span>";
+    }
+    readHub();
+    setTimeout(() => { refresh(); }, 3000);
+  }
+  $("btnCheckin").addEventListener("click", () =>
+    missionClaim(SEL.hubCheckIn, "msMsg", "Check-in confirmed on-chain — +10 XP will land in your XP balance within a few minutes."));
+  $("btnJoinClaim").addEventListener("click", () =>
+    missionClaim(SEL.hubClaimJoin, "joinMsg", "Join bonus confirmed on-chain — +50 XP will land in your XP balance within a few minutes."));
   $("btnPostClaim").addEventListener("click", async () => {
     if (!S.account) await connect();
     if (!S.account) { $("postMsg").innerHTML = "<span class='warn'>Connect your wallet first to claim.</span>"; return; }
     const link = $("postLink").value.trim();
     if (!/^https?:\/\/\S+$/i.test(link)) { $("postMsg").innerHTML = "<span class='warn'>Paste the link to your public post first.</span>"; return; }
-    const t = todayStr();
-    try {
-      const prev = JSON.parse(localStorage.getItem(postClaimKey()) || "null");
-      if (prev && prev.date === t) { $("postMsg").innerHTML = "<span class='warn'>Today's post claim for this wallet is already recorded — one rewarded post per day.</span>"; paintPostClaim(); return; }
-      localStorage.setItem(postClaimKey(), JSON.stringify({ date: t, link }));
-    } catch (e) {
-      $("postMsg").innerHTML = "<span class='warn'>This browser blocked local storage, so the claim could not be recorded on this device.</span>";
-      return;
-    }
-    $("postMsg").innerHTML = "<span class='ok'>Post link recorded for " + short(S.account) + " — your +100 XP claim is noted for today.</span>";
-    paintPostClaim();
+    try { localStorage.setItem(postClaimKey(), JSON.stringify({ date: todayStr(), link })); } catch (e) { /* convenience only */ }
+    await missionClaim(SEL.hubClaimPost, "postMsg", "Post claim confirmed on-chain — +100 XP will land in your XP balance within a few minutes.");
   });
+  setInterval(() => { if (S.account) readHub(); }, 30000);
 
   // ---------------- boot --------------------------------------------------------------
   render();
   quotes();
   paintCheckin();
+  paintJoinClaim();
   paintPostClaim();
   refresh();
   setInterval(refresh, 30000);

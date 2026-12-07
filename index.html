@@ -77,11 +77,11 @@
   <!-- ======================= MISSIONS ======================= -->
   <section class="page" id="page-missions">
     <h2>Missions</h2>
-    <p class="sub">Simple daily and one-time missions that earn extra XP on top of presale purchases. Mission XP is claimed right here on this page and credited instantly on-chain to your connected wallet — it lands in the same XPPoints ledger as every other award and counts fully toward the season snapshot.</p>
+    <p class="sub">Simple daily and one-time missions that earn extra XP on top of presale purchases. Every claim is recorded on-chain instantly in your own transaction, and the XP is credited automatically to your XPPoints balance a few minutes later — it lands in the same XPPoints ledger as every other award and counts fully toward the season snapshot.</p>
     <div class="grid">
       <div class="panel">
         <h3>Daily Check-In <span class="xp-badge">+10 XP / day</span></h3>
-        <p>Connect your wallet and check in once per calendar day. Your check-in is recorded together with your wallet address and today's date, and the 10 XP is credited instantly on-chain.</p>
+        <p>Connect your wallet and check in once per calendar day (WIB). Your check-in is recorded on-chain together with your wallet address, and the 10 XP is credited to your XP balance automatically a few minutes later.</p>
         <div class="kv"><span class="k">Wallet</span><span class="v" id="msWallet">Not connected</span></div>
         <div class="kv"><span class="k">Today</span><span class="v" id="msToday">—</span></div>
         <div class="kv"><span class="k">Status</span><span class="v" id="msStatus">—</span></div>
@@ -92,15 +92,17 @@
       </div>
       <div class="panel">
         <h3>Join DRAM Miner <span class="xp-badge">+50 XP · once</span></h3>
-        <p>Open the DRAM Miner bot on Telegram with the button below and start playing. The 50 XP is credited instantly on-chain to the wallet connected on this page — connect the wallet you want credited before you join.</p>
+        <p>Open the DRAM Miner bot on Telegram with the button below and start playing, then come back and press Claim. Your claim is recorded on-chain and the 50 XP is credited automatically a few minutes later to the wallet connected on this page — connect the wallet you want credited before you join.</p>
         <div class="row" style="margin-top:12px">
           <a class="btn primary" id="btnJoinDram" href="https://t.me/dramminerbot?startapp=r_5b452abcfc4c6638e51edfc8" target="_blank" rel="noopener">Join DRAM Miner</a>
+          <button id="btnJoinClaim" class="primary">Claim +50 XP</button>
         </div>
+        <p class="msg" id="joinMsg"></p>
         <p class="note" style="margin-top:10px">One reward per wallet. Joins are credited to the wallet connected on this page.</p>
       </div>
       <div class="panel">
         <h3>Post about FORGECHAIN <span class="xp-badge">+100 XP · max 1/day</span></h3>
-        <p>Publish a public post about FORGECHAIN that includes the site link <span class="mono">forgechain.pages.dev</span>. Then paste your post link in the field below and press claim — the +100 XP is credited instantly on-chain. At most one rewarded post per wallet per day.</p>
+        <p>Publish a public post about FORGECHAIN that includes the site link <span class="mono">forgechain.pages.dev</span>. Then paste your post link in the field below and press claim — your claim is recorded on-chain instantly and the +100 XP is credited automatically a few minutes later. At most one rewarded post per wallet per day.</p>
         <label class="f" for="postLink">Paste your post link</label>
         <input type="text" id="postLink" placeholder="https://…" spellcheck="false" autocomplete="off">
         <div class="row" style="margin-top:12px">
@@ -110,7 +112,7 @@
         <p class="note">Keep your post public — posts that are deleted, copied from other participants, or made from throwaway accounts may be excluded from rewards.</p>
       </div>
     </div>
-    <p class="note" style="margin-top:14px">How mission rewards work: all three missions are claimed right here on this page and credited instantly on-chain to your connected wallet — the daily check-in once per calendar day, the DRAM Miner join once per wallet, and one rewarded post per day. There is no manual review and nothing to send anywhere. You can watch your XP balance move at any time on the <a href="#" data-goto="xp">XP &amp; Convert tab</a>.</p>
+    <p class="note" style="margin-top:14px">How mission rewards work: all three missions are claimed right here on this page. Each claim is written to the MissionsHub contract in your own transaction — the daily check-in once per calendar day (WIB), the DRAM Miner join once per wallet, and one rewarded post per day — and the XP is then credited automatically to your XPPoints balance, usually within a few minutes. There is no manual review and nothing to send anywhere. You can watch your XP balance move at any time on the <a href="#" data-goto="xp">XP &amp; Convert tab</a>.</p>
   </section>
 
   <!-- ======================= XP & CONVERT ======================= -->
